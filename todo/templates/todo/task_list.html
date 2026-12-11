@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Todo List</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 650px; margin: 40px auto; }
+    .done { text-decoration: line-through; color: #777; }
+    .task-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+    form.inline { display: inline; }
+  </style>
+</head>
+<body>
+  <h1>Список задач</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="text" name="title" placeholder="Нова задача..." required>
+    <select name="category" required>
+      <option value="">-- Обери категорію --</option>
+      {% for category in categories %}
+        <option value="{{ category.id }}">{{ category.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Додати</button>
+  </form>
+
+  <hr>
+
+  {% for task in tasks %}
+    <div class="task-row">
+      <div>
+        <span class="{% if task.is_done %}done{% endif %}">{{ task.title }}</span>
+        <small>— [{{ task.category.name }}]</small>
+      </div>
+
+      <form class="inline" method="post" action="{% url 'toggle_task' task.id %}">
+        {% csrf_token %}
+        <button type="submit">
+          {% if task.is_done %}Скасувати{% else %}Виконано{% endif %}
+        </button>
+      </form>
+    </div>
+  {% empty %}
+    <p>Задач поки немає.</p>
+  {% endfor %}
+</body>
+</html>
